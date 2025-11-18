@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>대기열 - LEGIT GOONS 콘서트</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #000;
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .queue-container {
+            background-color: rgba(0, 0, 0, 0.8);
+            padding: 50px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            max-width: 600px;
+            width: 90%;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            color: #fff;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #ccc;
+            margin-bottom: 40px;
+        }
+
+        .queue-info {
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .position {
+            font-size: 5rem;
+            font-weight: bold;
+            color: #ffd700;
+            margin: 20px 0;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+        }
+
+        .position-label {
+            font-size: 1.3rem;
+            color: #fff;
+            margin-bottom: 10px;
+        }
+
+        .total-waiting {
+            font-size: 1.1rem;
+            color: #aaa;
+            margin-top: 15px;
+        }
+
+        .message {
+            font-size: 1.2rem;
+            color: #ffd700;
+            margin-top: 20px;
+            padding: 15px;
+            background-color: rgba(255, 215, 0, 0.1);
+            border-radius: 10px;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #ffd700;
+            animation: spin 1s ease-in-out infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .refresh-info {
+            color: #aaa;
+            font-size: 0.9rem;
+            margin-top: 20px;
+        }
+
+        .entering {
+            animation: pulse 1s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body>
+    <div class="queue-container">
+        <h1>LEGIT GOONS 콘서트</h1>
+        <p class="subtitle">대기열</p>
+
+        <div class="queue-info">
+            <div class="position-label">현재 대기 순번</div>
+            <div class="position" id="position">-</div>
+            <div class="total-waiting" id="totalWaiting">전체 대기: - 명</div>
+            <div class="loading"></div>
+            <div class="message" id="message">대기열에 진입 중...</div>
+        </div>
+
+        <div class="refresh-info">
+            ⏱ 1초마다 자동으로 업데이트됩니다
+        </div>
+    </div>
+
+    <script>
+        let userId = localStorage.getItem('userId');
+        let updateInterval;
+
+        // 페이지 로드 시 대기열 진입
+        async function enterQueue() {
+            try {
+                const response = await fetch('/api/queue/enter', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ userId: userId })
+                });
+
+                const data = await response.json();
+                userId = data.userId;
+                localStorage.setItem('userId', userId);
+
+                updateQueueStatus(data);
+
+                // 입장 가능하면 메인 페이지로 이동
+                if (data.canEnter) {
+                    setTimeout(() => {
+                        window.location.href = '/';
+                    }, 1000);
+                } else {
+                    // 1초마다 상태 확인
+                    updateInterval = setInterval(checkQueueStatus, 1000);
+                }
+            } catch (error) {
+                console.error('대기열 진입 오류:', error);
+                document.getElementById('message').textContent = '오류가 발생했습니다. 페이지를 새로고침 해주세요.';
+            }
+        }
+
+        // 대기 순번 확인
+        async function checkQueueStatus() {
+            try {
+                const response = await fetch(`/api/queue/status/${userId}`);
+                const data = await response.json();
+
+                updateQueueStatus(data);
+
+                // 입장 가능하면 메인 페이지로 이동
+                if (data.canEnter) {
+                    clearInterval(updateInterval);
+                    document.querySelector('.queue-container').classList.add('entering');
+                    setTimeout(() => {
+                        window.location.href = '/';
+                    }, 2000);
+                }
+            } catch (error) {
+                console.error('상태 확인 오류:', error);
+            }
+        }
+
+        // 화면 업데이트
+        function updateQueueStatus(data) {
+            const positionElement = document.getElementById('position');
+            const totalWaitingElement = document.getElementById('totalWaiting');
+            const messageElement = document.getElementById('message');
+
+            if (data.canEnter) {
+                positionElement.textContent = '입장!';
+                positionElement.style.color = '#00ff00';
+                messageElement.textContent = '입장 가능합니다! 곧 이동합니다...';
+                messageElement.style.backgroundColor = 'rgba(0, 255, 0, 0.2)';
+                messageElement.style.color = '#00ff00';
+            } else if (data.position > 0) {
+                positionElement.textContent = data.position + '번';
+                positionElement.style.color = '#ffd700';
+                messageElement.textContent = data.message;
+            } else {
+                positionElement.textContent = '-';
+                messageElement.textContent = data.message;
+            }
+
+            totalWaitingElement.textContent = `전체 대기: ${data.totalWaiting} 명`;
+        }
+
+        // Heartbeat - 3초마다 세션 유지 신호 전송
+        function sendHeartbeat() {
+            if (userId) {
+                fetch(`/api/queue/heartbeat/${userId}`, {
+                    method: 'POST'
+                }).catch(error => console.error('Heartbeat 오류:', error));
+            }
+        }
+
+        // 페이지 이탈 시 대기열에서 제거
+        window.addEventListener('beforeunload', () => {
+            if (userId && !document.querySelector('.queue-container').classList.contains('entering')) {
+                navigator.sendBeacon(`/api/queue/leave/${userId}`);
+            }
+        });
+
+        // 페이지 로드 시 실행
+        enterQueue();
+
+        // 3초마다 heartbeat 전송
+        setInterval(sendHeartbeat, 3000);
+    </script>
+</body>
+</html>

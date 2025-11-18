@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LEGIT GOONS 콘서트 예매</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #000;
+            color: #fff;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            padding: 30px 0;
+            border-bottom: 2px solid #333;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            color: #fff;
+            margin-bottom: 10px;
+        }
+
+        .content {
+            display: flex;
+            gap: 40px;
+            margin-top: 40px;
+            flex-wrap: wrap;
+        }
+
+        .poster-section {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .poster-section img {
+            width: 100%;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(255, 255, 255, 0.1);
+        }
+
+        .info-section {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .concert-info {
+            background-color: #1a1a1a;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .concert-info h2 {
+            color: #ff4444;
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #ff4444;
+            padding-bottom: 10px;
+        }
+
+        .info-item {
+            display: flex;
+            padding: 15px 0;
+            border-bottom: 1px solid #333;
+        }
+
+        .info-item:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            font-weight: bold;
+            color: #999;
+            width: 100px;
+        }
+
+        .info-value {
+            color: #fff;
+            flex: 1;
+        }
+
+        .ticket-section {
+            background-color: #1a1a1a;
+            padding: 30px;
+            border-radius: 10px;
+        }
+
+        .ticket-section h3 {
+            color: #fff;
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+        }
+
+        .ticket-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px;
+            background-color: #2a2a2a;
+            margin-bottom: 10px;
+            border-radius: 5px;
+        }
+
+        .ticket-name {
+            font-size: 1.1rem;
+        }
+
+        .ticket-price {
+            color: #ff4444;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .booking-button {
+            width: 100%;
+            padding: 20px;
+            background-color: #ff4444;
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background-color 0.3s;
+        }
+
+        .booking-button:hover {
+            background-color: #cc0000;
+        }
+
+        .booking-button:active {
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>LEGIT GOONS (리짓군즈) 콘서트</h1>
+            <p>2018 한국 힙합 어워즈 올해의 음반상 수상</p>
+        </div>
+
+        <div class="content">
+            <div class="poster-section">
+                <img src="/img/poster.jpeg" alt="LEGIT GOONS 콘서트 포스터">
+            </div>
+
+            <div class="info-section">
+                <div class="concert-info">
+                    <h2>공연 정보</h2>
+                    <div class="info-item">
+                        <span class="info-label">공연명</span>
+                        <span class="info-value">LEGIT GOONS 2025 CONCERT</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">일시</span>
+                        <span class="info-value">2025년 12월 25일 (수) 19:00</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">장소</span>
+                        <span class="info-value">서울 홍대 롤링홀</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">관람연령</span>
+                        <span class="info-value">만 19세 이상</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">공연시간</span>
+                        <span class="info-value">120분</span>
+                    </div>
+                </div>
+
+                <div class="ticket-section">
+                    <h3>티켓 가격</h3>
+                    <div class="ticket-item">
+                        <span class="ticket-name">일반석</span>
+                        <span class="ticket-price">55,000원</span>
+                    </div>
+                    <div class="ticket-item">
+                        <span class="ticket-name">VIP석</span>
+                        <span class="ticket-price">88,000원</span>
+                    </div>
+
+                    <button class="booking-button" onclick="alert('예매 기능은 준비 중입니다!')">
+                        예매하기
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 페이지 로드 시 대기열 통과 여부 확인
+        async function checkAccess() {
+            const userId = localStorage.getItem('userId');
+
+            if (!userId) {
+                // userId가 없으면 대기열 진입 시도
+                try {
+                    const response = await fetch('/api/queue/enter', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({})
+                    });
+
+                    const data = await response.json();
+                    localStorage.setItem('userId', data.userId);
+
+                    // 입장 가능하지 않으면 대기열 페이지로 이동
+                    if (!data.canEnter) {
+                        window.location.href = '/queue';
+                    }
+                } catch (error) {
+                    console.error('접근 확인 오류:', error);
+                    window.location.href = '/queue';
+                }
+                return;
+            }
+
+            try {
+                // 대기열 상태 확인
+                const response = await fetch(`/api/queue/status/${userId}`);
+                const data = await response.json();
+
+                // 입장 가능하지 않으면 대기열로 리다이렉트
+                if (!data.canEnter) {
+                    window.location.href = '/queue';
+                }
+            } catch (error) {
+                console.error('접근 확인 오류:', error);
+                // 오류 발생 시에도 대기열로 이동
+                window.location.href = '/queue';
+            }
+        }
+
+        // Heartbeat - 3초마다 세션 유지 신호 전송
+        function sendHeartbeat() {
+            const userId = localStorage.getItem('userId');
+            if (userId) {
+                fetch(`/api/queue/heartbeat/${userId}`, {
+                    method: 'POST'
+                }).catch(error => console.error('Heartbeat 오류:', error));
+            }
+        }
+
+        // 페이지 이탈 시 세션 종료
+        window.addEventListener('beforeunload', () => {
+            const userId = localStorage.getItem('userId');
+            if (userId) {
+                navigator.sendBeacon(`/api/queue/leave/${userId}`);
+                localStorage.removeItem('userId');
+            }
+        });
+
+        // 페이지 로드 시 실행
+        checkAccess();
+
+        // 3초마다 heartbeat 전송
+        setInterval(sendHeartbeat, 3000);
+    </script>
+</body>
+</html>
